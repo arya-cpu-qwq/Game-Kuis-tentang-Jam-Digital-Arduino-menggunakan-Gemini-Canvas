@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Tebak Gambar - Arduino</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:linear-gradient(135deg,#1e3c72,#2a5298);color:white;text-align:center}
+.screen{display:none;padding:30px;max-width:900px;margin:auto}
+.active{display:block}
+.card{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);padding:20px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+button{padding:12px 20px;margin:10px;border:none;border-radius:12px;background:#ffd700;color:#222;font-weight:bold;cursor:pointer}
+input{padding:12px;width:70%;border-radius:10px;border:none}
+img{max-width:320px;border-radius:16px;margin:15px auto;display:block;background:white;padding:8px}
+.option{display:block;width:80%;margin:8px auto;background:white;color:#222}
+.progress{height:18px;background:#444;border-radius:10px;overflow:hidden;margin:10px 0}.bar{height:100%;background:#00ff99;width:0%}
+</style>
+</head>
+<body>
+<div id='welcome' class='screen active'><div class='card'><h1>🎮 Selamat Datang!</h1><p>Game kuis tebak gambar tentang projek Arduino Jam Digital dengan LCD, RTC, dan Buzzer.</p><button onclick='next(1)'>Mulai</button></div></div>
+<div id='name' class='screen'><div class='card'><h2>Masukkan Nama</h2><input id='playerName' placeholder='Nama kamu'><br><button onclick='startGame()'>Lanjut</button></div></div>
+<div id='game' class='screen'><div class='card'><h2 id='title'></h2><p id='player'></p><div>XP: <span id='xp'>0</span></div><div class='progress'><div class='bar' id='bar'></div></div><img id='quizImg'><div id='options'></div><h3 id='feedback'></h3></div></div>
+<div id='finish' class='screen'><div class='card'><h1>🏆 Selesai</h1><p id='result'></p><button onclick='location.reload()'>Main Lagi</button></div></div>
+<script>
+const data=[];
+const imgs=[
+'https://upload.wikimedia.org/wikipedia/commons/3/38/Arduino_Uno_-_R3.jpg',
+'https://upload.wikimedia.org/wikipedia/commons/9/95/DS3231_module.jpg',
+'https://upload.wikimedia.org/wikipedia/commons/6/62/LCD_20x4.jpg',
+'https://upload.wikimedia.org/wikipedia/commons/f/f6/Buzzer.jpg',
+'https://upload.wikimedia.org/wikipedia/commons/4/4c/Jumper_wires.jpg'
+];
+const pool=[
+['Komponen utama untuk menjalankan program?','Arduino Uno',['Arduino Uno','LCD 20x4','Buzzer']],
+['Modul penyimpan waktu nyata?','RTC DS3231',['RTC DS3231','Arduino Uno','Kabel Jumper']],
+['Menampilkan hari, tanggal, jam?','LCD 20x4',['LCD 20x4','RTC','Buzzer']],
+['Pin buzzer terhubung ke?','Pin 8',['Pin 8','Pin 3','A4']],
+['Website simulator?','WOKWI',['WOKWI','Canva','Scratch']]
+];
+for(let m=1;m<=10;m++) for(let i=0;i<5;i++){ let p=pool[i]; data.push({mission:m,q:p[0],a:p[1],opts:[...p[2]].sort(()=>Math.random()-.5),img:imgs[i]}); }
+let index=0,xp=0,name='';
+function next(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.screen')[n].classList.add('active')}
+function startGame(){name=document.getElementById('playerName').value||'Pemain';document.getElementById('player').innerText='👤 '+name;next(2);show();}
+function show(){let q=data[index];document.getElementById('title').innerText='Misi '+q.mission+' - Kuis '+((index%5)+1);document.getElementById('quizImg').src=q.img;let op='';q.opts.forEach(o=>op+=`<button class='option' onclick="check('${o}')">${q.q}<br><b>${o}</b></button>`);document.getElementById('options').innerHTML=op;document.getElementById('bar').style.width=((index/data.length)*100)+'%';}
+function check(ans){const fb=document.getElementById('feedback');if(ans===data[index].a){xp+=10;document.getElementById('xp').innerText=xp;fb.innerHTML='✅ Benar! +10 XP';fb.style.color='#00ff99';}else{fb.innerHTML='❌ Salah! Jawaban: '+data[index].a;fb.style.color='#ff6666';}setTimeout(()=>{index++;fb.innerHTML='';if(index<data.length)show();else{next(3);document.getElementById('result').innerText=`${name}, XP akhir kamu: ${xp}`;}},1000);}
+</script>
+</body>
+</html>
